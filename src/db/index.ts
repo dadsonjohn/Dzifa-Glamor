@@ -23,6 +23,11 @@ export function getDb(): PostgresJsDatabase {
       // Supabase's Transaction pooler (port 6543) does not support prepared statements.
       prepare: false,
       ssl: "require",
+      // Supavisor can hang when transaction-mode queries are pipelined. Keep
+      // queries sequential on the single production connection and bound any
+      // stalled pooler response so catalog fallbacks can still render pages.
+      max_pipeline: 1,
+      query_timeout: 10,
       // Keep serverless usage light; in development reuse a small pool across HMR.
       max: process.env.NODE_ENV === "production" ? 1 : 5,
       idle_timeout: 20,

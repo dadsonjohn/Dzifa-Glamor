@@ -424,6 +424,13 @@ async function seedZones() {
    Reads — resilient: DB first, static catalogue as safety net
    ------------------------------------------------------------ */
 export async function getProducts(): Promise<Product[]> {
+  // Vercel exposes runtime credentials during `next build`. Do not open a
+  // database connection while prerendering; the static catalogue is the
+  // build-time fallback and Supabase remains the runtime source of truth.
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return CATALOG.map((s, i) => ({ ...s, id: i + 1, weightKg: s.weightGrams / 1000 }));
+  }
+
   try {
     const rows = await getDb().select().from(products).orderBy(asc(products.id));
     if (rows.length === 0) {
@@ -443,6 +450,10 @@ export async function getProduct(slug: string): Promise<Product | null> {
 }
 
 export async function getZones(): Promise<ShippingZone[]> {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return DEFAULT_ZONES;
+  }
+
   try {
     const rows = await getDb()
       .select()
@@ -483,6 +494,10 @@ function toZone(r: {
 }
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return fallback;
+  }
+
   try {
     const [row] = await getDb().select().from(settings).where(eq(settings.key, key));
     return row ? (row.value as T) : fallback;

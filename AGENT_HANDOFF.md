@@ -11,7 +11,9 @@
   Framer Motion, Lucide, Drizzle ORM + `postgres.js` + Supabase Postgres.
 - **Database (Supabase):** Runtime `DATABASE_URL` is the Supabase **Transaction pooler**
   URI (port `6543`) with `prepare: false`, SSL required and `max: 1` connection in
-  production. Schema changes run through `npm run db:push` using `DIRECT_URL` = **Session
+  production. Set `max_pipeline: 1` and `query_timeout: 10`: Supavisor can hang on
+  pipelined transaction-mode queries, and the timeout lets catalog fallbacks render.
+  Schema changes run through `npm run db:push` using `DIRECT_URL` = **Session
   pooler** URI (port `5432`). `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING` are fallbacks
   for Vercel's Supabase integration. All tables call `.enableRLS()` with no policies so
   the anon/authenticated roles cannot use Supabase's Data API; the app uses the server-side
@@ -66,8 +68,8 @@
 - Required env vars: `DATABASE_URL` (Supabase Transaction pooler, runtime),
   `DIRECT_URL` (Supabase Session pooler, schema pushes), `PAYSTACK_SECRET_KEY` (server,
   initialize + verify), `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` (UI badge),
-  `NEXT_PUBLIC_APP_URL` (callback URL), `ADMIN_PASSWORD` (demo key
-  `dzifa-glamour-2026` until set).
+  `NEXT_PUBLIC_APP_URL` (callback URL), `ADMIN_PASSWORD` (required in production;
+  local development may use the demo key `dzifa-glamour-2026`).
 - `/api/orders` re-prices the entire order server-side from the catalogue — client totals
   are never trusted. `/api/paystack/callback` verifies then redirects to the receipt.
 

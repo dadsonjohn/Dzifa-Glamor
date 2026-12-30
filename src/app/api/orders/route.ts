@@ -1,9 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
 import { getProducts, getZones } from "@/lib/catalog";
 import { DEFAULT_EXCHANGE_RATE, calcTotals, type PricingLine, type Size } from "@/lib/pricing";
+import { isAuthorized } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,9 +14,8 @@ type IncomingItem = { slug: string; size: string; qty: number };
 type StoredLine = PricingLine & { image: string; category: string };
 
 function makeReference() {
-  const stamp = Date.now().toString(36).slice(-5).toUpperCase();
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `DG-${stamp}${rand}`;
+  // High-entropy references are customer-facing credentials for receipt lookup.
+  return `DG-${randomBytes(9).toString("hex").toUpperCase()}`;
 }
 
 async function paystackInit(args: {
@@ -155,14 +156,11 @@ export async function POST(req: Request) {
   });
 }
 
-export async function GET(req: Request) {
-  const ref = new URL(req.url).searchParams.get("ref");
-  if (ref) {
-    const [order] = await getDb().select().from(orders).where(eq(orders.reference, ref));
-    return order
-      ? NextResponse.json({ order })
-      : NextResponse.json({ error: "Order not found" }, { status: 404 });
+export async function GET() {
+  if (!(await isAuthorized())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
   const all = await getDb().select().from(orders).orderBy(desc(orders.createdAt)).limit(20);
   return NextResponse.json({ orders: all });
 }

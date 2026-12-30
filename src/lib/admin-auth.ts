@@ -6,8 +6,16 @@ export const ADMIN_EMAIL = "Prettycardi92@gmail.com";
 
 const SALT = "dzifas-glamour-admin-v1";
 
-function expectedToken() {
-  const password = process.env.ADMIN_PASSWORD || "dzifa-glamour-2026";
+/** Production must never fall back to the public demo password. */
+export function getAdminPassword(): string | null {
+  const configured = process.env.ADMIN_PASSWORD?.trim();
+  if (configured) return configured;
+  return process.env.NODE_ENV === "production" ? null : "dzifa-glamour-2026";
+}
+
+function expectedToken(): string | null {
+  const password = getAdminPassword();
+  if (!password) return null;
   return createHash("sha256").update(`${password}::${SALT}`).digest("hex");
 }
 
@@ -16,10 +24,13 @@ export function tokenFor(password: string) {
 }
 
 export async function isAuthorized(): Promise<boolean> {
+  const expected = expectedToken();
+  if (!expected) return false;
+
   try {
     const store = await cookies();
     const value = store.get(ADMIN_COOKIE)?.value;
-    return !!value && value === expectedToken();
+    return !!value && value === expected;
   } catch {
     return false;
   }

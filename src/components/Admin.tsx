@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
   ArrowDownLeft,
   CircleDollarSign,
@@ -95,12 +96,9 @@ export function AdminLogin() {
         </button>
 
         <p className="mt-5 text-[11px] leading-relaxed text-ivory/40">
-          Set <code className="text-gold">ADMIN_PASSWORD</code> in the environment for
-          production. Until then the demo key is{" "}
-          <code className="rounded bg-ivory/10 px-1.5 py-0.5 text-gold">
-            dzifa-glamour-2026
-          </code>
-          .
+          Set <code className="text-gold">ADMIN_PASSWORD</code> in Vercel before using
+          the owner console in production. Local development retains the demo key for
+          previewing the login flow.
         </p>
 
         <a
@@ -186,12 +184,12 @@ export function AdminDashboard({ initial }: { initial: AdminData }) {
             >
               <RefreshCw size={13} className={syncing ? "animate-spin" : ""} /> Sync
             </button>
-            <a
+            <Link
               href="/"
               className="rounded-full border border-obsidian/20 px-4 py-2.5 text-[10px] font-bold tracking-[0.16em] uppercase transition-colors hover:bg-obsidian hover:text-ivory"
             >
               View store
-            </a>
+            </Link>
             <button
               onClick={async () => {
                 await fetch("/api/admin/auth", { method: "DELETE" });

@@ -34,10 +34,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    setMenu(false);
-  }, [pathname]);
-
   const isHome = pathname === "/";
   const solid = scrolled || !isHome;
 
