@@ -181,8 +181,9 @@ this is what guarantees zero CLS. `next/image` is intentionally unused.
 
 ## Admin console
 
-Visit `/admin`, enter `ADMIN_PASSWORD` (demo: `dzifa-glamour-2026`). Sets an
-HTTP-only cookie valid 7 days.
+Visit `/admin` and enter `ADMIN_PASSWORD`. Production fails closed until a strong
+password is configured; local development retains the demo key `dzifa-glamour-2026`.
+Login sets an HTTP-only cookie valid 7 days.
 
 - **Orders** — KPIs, expandable rows, status dropdown, WhatsApp-the-customer link
 - **Catalog** — inline save-on-blur editing: price, compare-at, weight kg, VAT flag,

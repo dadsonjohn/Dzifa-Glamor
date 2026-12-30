@@ -66,8 +66,8 @@
 - Required env vars: `DATABASE_URL` (Supabase Transaction pooler, runtime),
   `DIRECT_URL` (Supabase Session pooler, schema pushes), `PAYSTACK_SECRET_KEY` (server,
   initialize + verify), `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` (UI badge),
-  `NEXT_PUBLIC_APP_URL` (callback URL), `ADMIN_PASSWORD` (demo key
-  `dzifa-glamour-2026` until set).
+  `NEXT_PUBLIC_APP_URL` (callback URL), `ADMIN_PASSWORD` (required in production;
+  local development may use the demo key `dzifa-glamour-2026`).
 - `/api/orders` re-prices the entire order server-side from the catalogue — client totals
   are never trusted. `/api/paystack/callback` verifies then redirects to the receipt.
 
