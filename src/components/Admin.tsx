@@ -96,12 +96,9 @@ export function AdminLogin() {
         </button>
 
         <p className="mt-5 text-[11px] leading-relaxed text-ivory/40">
-          Set <code className="text-gold">ADMIN_PASSWORD</code> in the environment for
-          production. Until then the demo key is{" "}
-          <code className="rounded bg-ivory/10 px-1.5 py-0.5 text-gold">
-            dzifa-glamour-2026
-          </code>
-          .
+          Set <code className="text-gold">ADMIN_PASSWORD</code> in Vercel before using
+          the owner console in production. Local development retains the demo key for
+          previewing the login flow.
         </p>
 
         <a

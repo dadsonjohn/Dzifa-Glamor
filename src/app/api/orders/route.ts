@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { orders } from "@/db/schema";
 import { getProducts, getZones } from "@/lib/catalog";
 import { DEFAULT_EXCHANGE_RATE, calcTotals, type PricingLine, type Size } from "@/lib/pricing";
+import { isAuthorized } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -163,6 +164,10 @@ export async function GET(req: Request) {
       ? NextResponse.json({ order })
       : NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
+  if (!(await isAuthorized())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const all = await getDb().select().from(orders).orderBy(desc(orders.createdAt)).limit(20);
   return NextResponse.json({ orders: all });
 }
