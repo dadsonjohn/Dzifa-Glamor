@@ -94,24 +94,31 @@ export function StoreProvider({
 
   /* -------- hydrate from localStorage (no SSR mismatch) -------- */
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as Partial<{
-          currency: Currency;
-          items: CartItem[];
-          zoneCode: string;
-          sandbox: boolean;
-        }>;
-        if (saved.currency) setCurrency(saved.currency);
-        if (Array.isArray(saved.items)) setItems(saved.items);
-        if (saved.zoneCode) setZoneCode(saved.zoneCode);
-        if (typeof saved.sandbox === "boolean") setSandbox(saved.sandbox);
+    // Defer localStorage hydration by one tick. This keeps the first client
+    // render aligned with SSR while avoiding synchronous state updates in an
+    // effect body (which can trigger cascading renders).
+    const timeout = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) as Partial<{
+            currency: Currency;
+            items: CartItem[];
+            zoneCode: string;
+            sandbox: boolean;
+          }>;
+          if (saved.currency) setCurrency(saved.currency);
+          if (Array.isArray(saved.items)) setItems(saved.items);
+          if (saved.zoneCode) setZoneCode(saved.zoneCode);
+          if (typeof saved.sandbox === "boolean") setSandbox(saved.sandbox);
+        }
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
-    setHydrated(true);
+      setHydrated(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
   }, []);
 
   useEffect(() => {

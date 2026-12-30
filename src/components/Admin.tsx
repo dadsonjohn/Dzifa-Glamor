@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
   ArrowDownLeft,
   CircleDollarSign,
@@ -186,12 +187,12 @@ export function AdminDashboard({ initial }: { initial: AdminData }) {
             >
               <RefreshCw size={13} className={syncing ? "animate-spin" : ""} /> Sync
             </button>
-            <a
+            <Link
               href="/"
               className="rounded-full border border-obsidian/20 px-4 py-2.5 text-[10px] font-bold tracking-[0.16em] uppercase transition-colors hover:bg-obsidian hover:text-ivory"
             >
               View store
-            </a>
+            </Link>
             <button
               onClick={async () => {
                 await fetch("/api/admin/auth", { method: "DELETE" });
